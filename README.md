@@ -1,6 +1,6 @@
 # Flower Classification with CNNs — Model Comparison
 
-A university computer vision project that trains and compares three neural networks on a 5-class flower image classification task. The goal is to study the effect of colour information and transfer learning on a small real-world dataset.
+A university computer vision project that trains and compares three neural networks on a 5-class flower image classification task.
 
 \---
 
@@ -10,13 +10,13 @@ A university computer vision project that trains and compares three neural netwo
 
 |Class|Approx. images|
 |-|-|
-|Daisy|633|
-|Dandelion|898|
-|Rose|641|
-|Sunflower|699|
-|Tulip|799|
+|Daisy|764|
+|Dandelion|1052|
+|Rose|784|
+|Sunflower|733|
+|Tulip|984|
 
-\~4 200 images total at 320×240 resolution. Split: **80% train / 20% validation** (validation also used as test set given the small dataset size).
+\~4 300 images total at 320×240 resolution. Split: **80% train / 20% validation** (validation also used as test set given the small dataset size).
 
 \---
 
