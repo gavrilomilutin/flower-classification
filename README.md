@@ -1,6 +1,6 @@
 # Flower Classification with CNNs — Model Comparison
 
-A university computer vision project that trains and compares three neural networks on a 5-class flower image classification task.
+A university computer vision project that trains and compares three neural networks on a 5-class flower image classification task. The RGB CNN is then quantized to INT8 to measure the size, speed and accuracy trade-off, as part of the side project.
 
 \---
 
@@ -149,7 +149,31 @@ Interestingly, rose *recall* increases without colour — the model is forced to
 F1 scores are much more uniform across all five classes, showing the pretrained backbone generalises more evenly than random initialisation. The biggest advantage over the RGB CNN is on **roses (+9 pp F1)**, suggesting that ImageNet features are especially effective at separating visually similar flowers. Despite having \~6.8× more parameters, the ResNet18 gap is only 4.5 pp over the RGB CNN — a competitive result for a from-scratch model of this depth.
 
 \---
-
+ 
+## Post-training quantization (INT8)
+ 
+After training, the RGB CNN is quantized to 8-bit integers to measure the trade-off between size, CPU speed and accuracy. This is *static post-training quantization*: no retraining, only a short calibration pass.
+ 
+**Pipeline** (PyTorch eager-mode `torch.ao.quantization`, `fbgemm` backend):
+ 
+1. **Fuse** every Conv + BatchNorm + ReLU block (and the Linear + ReLU in the classifier) into a single layer.
+2. **Calibrate** on 256 *training* images so the value range of each layer's activations can be measured. The validation set is not used.
+3. **Convert** the weights (per-channel) and activations to INT8.
+ 
+| Model | Val accuracy | Size | CPU latency (ms / image) |
+|---|---|---|---|
+| FP32 | 84.3% | 6.59 MB | 37.4 |
+| FP32, fused | 84.3% | 6.56 MB | 35.9 |
+| INT8 | 83.4% | 1.68 MB | 14.3 |
+ 
+- **Size:** 3.9× smaller, as expected from storing 8-bit instead of 32-bit weights.
+- **Speed:** ~2.6× faster than FP32 on the CPU. Fusing BatchNorm alone gains only ~4%, so nearly all of the speedup comes from INT8 arithmetic (~2.5× versus the fused FP32 model).
+- **Accuracy:** about 1 pp lower (84.3% → 83.4%). INT8 and FP32 predict the same class on 97.3% of the 864 validation images.
+ 
+Latency is the median time to classify one 224×224 image (batch size 1) on the CPU. PyTorch's quantized kernels run on the CPU only, so the GPU is not used in this experiment.
+ 
+\---
+ 
 ## Repository structure
 
 ```
